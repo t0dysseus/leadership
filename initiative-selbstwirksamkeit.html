@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Von der Initiative zur Selbstwirksamkeit</title>
+<meta name="claude:search" content="Interaktives Lernformat im Browser. Man wählt ein eigenes Thema, baut eine Workflow-Karte für KI, probiert sie aus, überträgt sie auf eine Arbeitsaufgabe und schätzt die eigene Sicherheit vorher und nachher ein. Darunter stehen die Hintergründe zum Format. Ähnlich einer geführten Lernstrecke oder einem Workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050914;--sf:#0b1428;--tx:#e6eefc;--mu:#8393b6;--bl:#5fd4ff;--rd:#ff4d8d;--ln:#1f2f55;--ok:#3dff9a;--hd:"Space Grotesk",system-ui,sans-serif;--mono:"Share Tech Mono",ui-monospace,monospace;--gr:linear-gradient(160deg,rgba(18,30,58,.92),rgba(9,16,34,.92));color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;display:flex;min-height:100vh;color:var(--tx);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 520px at 88% -8%,rgba(95,212,255,.14),transparent 60%) fixed,radial-gradient(700px 520px at -6% 108%,rgba(255,77,141,.12),transparent 60%) fixed,linear-gradient(rgba(95,212,255,.04) 1px,transparent 1px) 0 0/42px 42px,linear-gradient(90deg,rgba(95,212,255,.04) 1px,transparent 1px) 0 0/42px 42px,var(--bg)}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;background:rgba(6,11,24,.72);backdrop-filter:blur(10px);border-right:1px solid rgba(95,212,255,.18)}
+.brand{font:700 26px/1.1 var(--hd);color:#fff;margin:0 8px 4px;text-shadow:0 0 18px rgba(95,212,255,.45)}
+.kicker{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bl);margin:0 8px 10px}
+.prog{height:3px;margin:0 8px 16px;background:var(--ln);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--rd));box-shadow:0 0 10px var(--bl);transition:width .5s}
+#tabs{display:flex;flex-direction:column;gap:6px;counter-reset:n}
+.tab{all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;border-left:3px solid transparent;color:var(--mu);transition:background .2s,color .2s}
+.tab::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:13px var(--mono);color:var(--bl);margin-right:10px;opacity:.8}
+.tab:hover{background:rgba(95,212,255,.07);color:var(--tx)}
+.tab.on{color:var(--tx);font-weight:600;background:linear-gradient(90deg,rgba(255,77,141,.16),rgba(95,212,255,.05));border-left-color:var(--rd);box-shadow:0 0 22px -8px var(--rd)}
+.tab.seen::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:8px;vertical-align:middle;box-shadow:0 0 8px var(--ok)}
+.bgl{margin-top:auto;padding:10px 12px;border:1px solid rgba(95,212,255,.3);border-radius:10px;text-align:center;color:var(--bl);font:14px var(--mono);letter-spacing:.04em;text-decoration:none}
+.bgl:hover{background:rgba(95,212,255,.1);box-shadow:0 0 16px -4px var(--bl)}
+:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+main{flex:1;min-width:0;max-width:960px;padding:34px 40px 60px}
+h1,h2,h3{font-family:var(--hd);line-height:1.15;margin:0 0 .5em;color:#fff}
+h1{font-size:clamp(2rem,5vw,3rem);text-shadow:0 0 24px rgba(95,212,255,.35)}
+h1::after,h2::after{content:"";display:block;width:64px;height:3px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--bl),var(--rd));box-shadow:0 0 14px var(--bl)}
+h2{font-size:1.7rem;margin-top:2.6em;margin-bottom:1em}
+h3{font-size:1.3rem}
+p{margin:0 0 .8em}
+a{color:var(--bl)}
+.lead{color:var(--mu);max-width:62ch;margin-top:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid rgba(95,212,255,.35);border-radius:99px;padding:3px 12px;font:14px var(--mono)}
+.tag b{color:var(--bl);font-weight:400}
+.note{border-left:4px solid var(--rd);background:var(--gr);padding:10px 16px;margin:22px 0;font-size:.96rem;border-radius:0 10px 10px 0;box-shadow:0 0 26px -12px var(--rd)}
+.sky{margin:26px 0 14px;background:radial-gradient(500px 260px at 50% 40%,rgba(95,212,255,.10),transparent 70%),#050a18;border:1px solid rgba(95,212,255,.22);border-radius:16px;overflow:hidden}
+.sky svg{display:block;width:100%;height:auto}
+.lns line{stroke:var(--ln);stroke-width:2;stroke-dasharray:4 7;transition:stroke .6s}
+.lns line.on{stroke:var(--bl);stroke-dasharray:none;filter:drop-shadow(0 0 5px var(--bl))}
+.nd{cursor:pointer;outline:none}
+.nd .core{fill:var(--sf);stroke:var(--ln);stroke-width:2;transition:fill .4s,stroke .4s}
+.nd .ring{fill:none;stroke:transparent;stroke-width:2}
+.nd .num{fill:var(--mu);font:14px var(--mono);text-anchor:middle}
+.nd .lb{fill:var(--tx);font:600 14px var(--hd);text-anchor:middle;opacity:.5;transition:opacity .6s}
+.nd.lit .core{fill:var(--bl);stroke:#fff;filter:drop-shadow(0 0 10px var(--bl))}
+.nd.lit .num{fill:#04101c}.nd.lit .lb,.nd.act .lb{opacity:1}
+.nd.act .core{stroke:var(--rd)}.nd.act .ring{stroke:var(--rd);animation:pr 1.7s ease-out infinite}
+.nd:focus-visible .core{stroke:#fff;stroke-width:3}
+@keyframes pr{from{r:15;opacity:1}to{r:36;opacity:0}}
+.panel{background:var(--gr);border:1px solid rgba(95,212,255,.2);border-left:5px solid var(--rd);border-radius:14px;padding:22px 24px;box-shadow:0 12px 32px -16px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+label{display:block;font:14px var(--mono);letter-spacing:.05em;color:var(--bl);margin:18px 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--tx);background:rgba(95,212,255,.05);border:1px solid rgba(95,212,255,.3);border-radius:10px;padding:9px 12px;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--bl);box-shadow:0 0 18px -4px var(--bl)}
+::placeholder{color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{cursor:pointer;font:inherit;font-size:15px;color:var(--tx);background:rgba(95,212,255,.06);border:1px solid rgba(95,212,255,.35);border-radius:10px;padding:8px 15px;transition:box-shadow .2s,border-color .2s}
+.chip:hover{border-color:var(--bl);box-shadow:0 0 18px -4px var(--bl)}
+.chip.on{background:linear-gradient(135deg,var(--rd),#ff8a5c);border-color:transparent;color:#10081a;font-weight:600;box-shadow:0 0 22px -4px var(--rd)}
+input[type=range]{width:100%;height:4px;accent-color:var(--rd)}
+output{color:#fff}
+.scale{display:flex;justify-content:space-between;color:var(--mu);font:13px var(--mono);margin-top:6px}
+.flow{display:grid}
+.node{position:relative;padding:4px 16px 14px 62px;border:1px solid rgba(95,212,255,.35);border-radius:12px;background:rgba(95,212,255,.05)}
+.node label{margin-top:10px}
+.ni{position:absolute;left:16px;top:16px;width:30px;height:30px;fill:none;stroke:var(--bl);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--bl))}
+.arrow{width:2px;height:18px;margin:0 auto;background:linear-gradient(var(--bl),var(--rd));box-shadow:0 0 8px var(--bl)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.btn{cursor:pointer;border:0;border-radius:999px;padding:10px 22px;font:16px var(--mono);letter-spacing:.03em;font-weight:600;color:#10081a;background:linear-gradient(135deg,var(--rd),#ff8a5c);box-shadow:0 0 22px -4px var(--rd);transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 30px -2px var(--rd)}
+.btn.ghost{background:transparent;color:var(--bl);border:1px solid rgba(95,212,255,.35);box-shadow:none}
+.btn.ghost:hover{background:rgba(95,212,255,.1);box-shadow:0 0 16px -4px var(--bl)}
+.btn[hidden]{display:none}
+.recap{background:rgba(95,212,255,.06);border-left:3px solid var(--bl);border-radius:0 10px 10px 0;padding:10px 14px;margin:14px 0;font-size:.96rem}
+.recap b{color:var(--bl);font-weight:600}
+.delta{font:700 1.9rem var(--hd);color:var(--ok);text-shadow:0 0 14px var(--ok)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font:inherit;letter-spacing:0;color:var(--tx)}
+.check input{margin-top:6px;accent-color:var(--rd)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--gr);border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:18px 22px;box-shadow:0 12px 32px -16px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+.card h3{color:#fff}.card b{color:var(--bl);font-weight:600}
+.card ul{margin:0;padding-left:1.1em}.card li{margin:.35em 0}
+.wide{grid-column:1/-1}
+@media(max-width:780px){body{display:block}nav.side{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid rgba(95,212,255,.18)}#tabs{flex-direction:row;flex-wrap:wrap}.bgl{margin-top:8px}main{padding:22px 16px 50px}.nd .lb{display:none}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Schritte">
+  <div class="brand">Initiative</div><div class="kicker">Lernformat 1 / 5 Schritte</div><div class="prog" aria-hidden="true"><i id="pg"></i></div>
+  <div id="tabs"></div>
+  <a class="bgl" href="#hintergrund">Hintergrund</a>
+</nav>
+<main>
+<header>
+  <h1>Von der Initiative zur Selbstwirksamkeit</h1>
+  <p class="lead">Ein interaktives Lernformat zu AIComp. Du wählst ein eigenes Thema, baust eine Workflow-Karte, probierst sie aus und überträgst sie auf eine Arbeitsaufgabe.</p>
+  <div class="tags"><span class="tag"><b>Feld 1</b> Initiativ werden</span><span class="tag"><b>Feld 6</b> Selbstwirksamkeit</span></div>
+  <p class="note">Keine vertraulichen oder personenbezogenen Daten in KI-Werkzeuge eingeben. Regeln des Arbeitgebers beachten.</p>
+</header>
+<div class="sky" id="map"></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+
+<h2 id="hintergrund">Hintergrund zum Format</h2>
+<div class="grid">
+  <article class="card wide">
+    <h3>Vermittelte Kompetenz</h3>
+    <p><b>Initiativ werden (Feld 1):</b> die Motivation, selbst die Initiative zu ergreifen und KI für den eigenen Handlungskontext nutzbar zu machen.</p>
+    <p><b>Selbstwirksamkeit (Feld 6):</b> die Überzeugung, KI-bezogene Herausforderungen mit den eigenen Fähigkeiten bewältigen zu können.</p>
+    <p>Wir verbinden beide, weil der selbst begonnene Versuch die Gelegenheit für ein Erfolgserlebnis schafft und dieses den nächsten Versuch wahrscheinlicher macht.</p>
+  </article>
+  <article class="card">
+    <h3>Lernziele</h3>
+    <p>Nach dem Format können die Lernenden</p>
+    <ul>
+      <li>eine eigene Aufgabe benennen, bei der KI helfen kann,</li>
+      <li>dafür eine Workflow-Karte erstellen (Auslöser, KI-Schritt, eigene Prüfung, Ergebnis) und ausprobieren,</li>
+      <li>das Ergebnis prüfen und den Ablauf mindestens einmal verbessern,</li>
+      <li>das Muster auf eine Arbeitsaufgabe übertragen,</li>
+      <li>ihre Sicherheit im Umgang mit KI vorher und nachher einschätzen.</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h3>Ablauf</h3>
+    <ul>
+      <li><b>Zünden:</b> Thema wählen (Hobby, Alltagsnerv, Ehrenamt, etwas Neues lernen) und die eigene Sicherheit einschätzen.</li>
+      <li><b>Bauen:</b> geführt die Workflow-Karte ausfüllen.</li>
+      <li><b>Erleben:</b> ausprobieren, Ergebnis prüfen, nachbessern.</li>
+      <li><b>Übertragen:</b> eine Arbeitsaufgabe mit demselben Muster finden, etwa vom Essensplan zur Schichtplanung.</li>
+      <li><b>Rückblick:</b> Sicherheit erneut einschätzen und Erfolge im Logbuch festhalten.</li>
+    </ul>
+  </article>
+  <article class="card wide">
+    <h3>Warum dieses Format</h3>
+    <p>Selbstwirksamkeit wächst vor allem durch eigene Erfolgserlebnisse. Deshalb steht am Ende ein selbst gebautes, ausprobiertes Ergebnis. Die freie Themenwahl unterstützt das Erleben von Autonomie, das nach der Selbstbestimmungstheorie von Edward Deci und Richard Ryan die Motivation fördert. Private Themen senken die Hemmschwelle, weil Fehler dort meist wenig kosten. Die Übertragungsaufgabe sorgt dafür, dass das Gelernte nicht beim Hobby stehen bleibt.</p>
+    <p>Das Format ist browserbasiert und interaktiv: Es braucht keine Installation und hat einen niedrigen Einstieg, lässt sich in kurzen Einheiten in den Arbeitstag einbauen, und Lernende handeln selbst und sehen sofort ein Ergebnis.</p>
+  </article>
+  <article class="card">
+    <h3>Einbindung in den Arbeitsalltag</h3>
+    <ul>
+      <li>Etwa 20 Minuten für Wahl, Bau und ersten Test.</li>
+      <li>Eine Woche zum Ausprobieren, danach etwa 10 Minuten für Übertragung und Rückblick.</li>
+      <li>Optional ein kurzes Show and Tell im Team. Private Themen muss niemand teilen.</li>
+      <li>Keine Rangliste, damit niemand bloßgestellt wird.</li>
+      <li>Keine vertraulichen oder personenbezogenen Daten in KI-Werkzeuge eingeben; Regeln des Arbeitgebers beachten.</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h3>Erfolg überprüfen</h3>
+    <ul>
+      <li>Selbsteinschätzung vor und nach jedem Format.</li>
+      <li>Workflow-Karten als Arbeitsergebnisse.</li>
+      <li>Rückfrage nach einigen Wochen: Wird der Ablauf noch genutzt?</li>
+    </ul>
+    <p>Die Selbsteinschätzung zeigt die erlebte Sicherheit, belegt aber allein noch keinen Kompetenzzuwachs. Deshalb betrachten wir die Arbeitsergebnisse mit.</p>
+  </article>
+  <article class="card wide">
+    <h3>Zusammenspiel mit Format 2</h3>
+    <p>Beide Formate funktionieren für sich allein. Sie lassen sich auch nacheinander nutzen: Die Workflow-Karte aus diesem Format kann im Node-Puzzle als System aus Bausteinen umgesetzt werden.</p>
+  </article>
+</div>
+</main>
+
+<script>
+const STEPS=["Zünden","Bauen","Erleben","Übertragen","Rückblick"];
+const TOPICS=["Hobby","Alltagsnerv","Ehrenamt","Etwas Neues lernen"];
+const GOALS=["Ich kann eine eigene Aufgabe benennen, bei der KI helfen kann.","Ich habe dafür eine Workflow-Karte erstellt und ausprobiert.","Ich habe das Ergebnis geprüft und den Ablauf mindestens einmal verbessert.","Ich habe das Muster auf eine Arbeitsaufgabe übertragen.","Ich habe meine Sicherheit im Umgang mit KI vorher und nachher eingeschätzt."];
+const KEY="format1-state";
+let s={vis:[],step:0,topic:"",task:"",pre:3,a:"",b:"",c:"",d:"",e1:"",e2:"",e3:"",work:"",post:3,log:"",goals:[]};
+try{const v=localStorage.getItem(KEY);if(v)s=Object.assign(s,JSON.parse(v))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const ta=(k,l,ph)=>`<label for="${k}">${l}</label><textarea id="${k}" data-k="${k}" placeholder="${ph||""}">${esc(s[k])}</textarea>`;
+const range=(k,l)=>`<label for="${k}">${l}: <output id="${k}o">${s[k]}</output> von 5</label><input type="range" id="${k}" data-k="${k}" data-n="1" min="1" max="5" step="1" value="${s[k]}"><div class="scale"><span>sehr unsicher</span><span>sehr sicher</span></div>`;
+const recap=()=>`<div class="recap"><b>Meine Aufgabe:</b> ${esc(s.task)||"noch offen"}${s.topic?" ("+esc(s.topic)+")":""}</div>`;
+
+const views=[
+()=>`<h3>Zünden</h3><p>Thema wählen und die eigene Sicherheit einschätzen.</p>
+ <label>Mein Thema</label><div class="chips">${TOPICS.map(t=>`<button class="chip${s.topic===t?" on":""}" data-topic="${t}">${t}</button>`).join("")}</div>
+ ${ta("task","Meine Aufgabe, bei der KI helfen kann")}
+ ${range("pre","Meine Sicherheit im Umgang mit KI jetzt")}`,
+()=>`<h3>Bauen</h3><p>Geführt die Workflow-Karte ausfüllen.</p>${recap()}
+ <div class="flow">
+  <div class="node"><label for="a">Auslöser</label><input type="text" id="a" data-k="a" value="${esc(s.a)}"></div><div class="arrow"></div>
+  <div class="node"><label for="b">KI-Schritt</label><input type="text" id="b" data-k="b" value="${esc(s.b)}"></div><div class="arrow"></div>
+  <div class="node"><label for="c">Eigene Prüfung</label><input type="text" id="c" data-k="c" value="${esc(s.c)}"></div><div class="arrow"></div>
+  <div class="node"><label for="d">Ergebnis</label><input type="text" id="d" data-k="d" value="${esc(s.d)}"></div>
+ </div>`,
+()=>`<h3>Erleben</h3><p>Ausprobieren, Ergebnis prüfen, nachbessern.</p>${recap()}
+ <div class="recap"><b>Auslöser:</b> ${esc(s.a)||"-"}<br><b>KI-Schritt:</b> ${esc(s.b)||"-"}<br><b>Eigene Prüfung:</b> ${esc(s.c)||"-"}<br><b>Ergebnis:</b> ${esc(s.d)||"-"}</div>
+ ${ta("e1","Was hat die KI geliefert?")}${ta("e2","Was habe ich geprüft?")}${ta("e3","Was habe ich am Ablauf verbessert?")}`,
+()=>`<h3>Übertragen</h3><p>Eine Arbeitsaufgabe mit demselben Muster finden, etwa vom Essensplan zur Schichtplanung.</p>${recap()}
+ ${ta("work","Meine Arbeitsaufgabe mit demselben Muster")}
+ <p class="note">Keine vertraulichen oder personenbezogenen Daten in KI-Werkzeuge eingeben. Regeln des Arbeitgebers beachten.</p>`,
+()=>{const d=s.post-s.pre;return `<h3>Rückblick</h3><p>Sicherheit erneut einschätzen und Erfolge im Logbuch festhalten.</p>
+ ${range("post","Meine Sicherheit im Umgang mit KI jetzt")}
+ <p>Vorher <b>${s.pre}</b>, nachher <b id="postv">${s.post}</b>. Veränderung: <span class="delta" id="delta">${d>0?"+":""}${d}</span></p>
+ ${ta("log","Logbuch: meine Erfolge")}
+ <label>Lernziele</label>${GOALS.map((g,i)=>`<label class="check"><input type="checkbox" data-goal="${i}"${s.goals.includes(i)?" checked":""}><span>${g}</span></label>`).join("")}
+ <p class="lead">Die Selbsteinschätzung zeigt die erlebte Sicherheit, belegt aber allein noch keinen Kompetenzzuwachs. Deshalb zählen auch deine Arbeitsergebnisse.</p>`}
+];
+
+const IC=['<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>','<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'];
+function render(){
+  const lit=i=>s.vis.includes(i)&&i!==s.step,X=i=>75+i*120,Y=i=>i%2?40:62;
+  $("tabs").innerHTML=STEPS.map((n,i)=>`<button class="tab${i===s.step?" on":""}${lit(i)?" seen":""}" data-go="${i}">${n}</button>`).join("");
+  $("pg").style.width=STEPS.filter((_,i)=>lit(i)).length/STEPS.length*100+"%";
+  $("map").innerHTML=`<svg viewBox="0 0 630 110" role="group" aria-label="Fortschritt"><g class="lns">${STEPS.slice(1).map((_,i)=>`<line class="${lit(i)?"on":""}" x1="${X(i)}" y1="${Y(i)}" x2="${X(i+1)}" y2="${Y(i+1)}"/>`).join("")}</g>${STEPS.map((n,i)=>`<g class="nd${lit(i)?" lit":""}${i===s.step?" act":""}" data-go="${i}" tabindex="0" role="button" aria-label="Schritt ${i+1}: ${n}"><circle class="ring" cx="${X(i)}" cy="${Y(i)}" r="15"/><circle class="core" cx="${X(i)}" cy="${Y(i)}" r="15"/><text class="num" x="${X(i)}" y="${Y(i)+5}">${String(i+1).padStart(2,"0")}</text><text class="lb" x="${X(i)}" y="${Y(i)+38}">${n}</text></g>`).join("")}</svg>`;
+  $("panel").innerHTML=views[s.step]()+`<div class="nav"><button class="btn ghost" data-go="${s.step-1}"${s.step===0?" hidden":""}>Zurück</button><button class="btn" data-go="${s.step+1}"${s.step===STEPS.length-1?" hidden":""}>Weiter</button></div>`;
+  if(s.step===1)document.querySelectorAll("#panel .node").forEach((n,i)=>n.insertAdjacentHTML("afterbegin",`<svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`));
+  save();
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"),t=e.target.closest("[data-topic]");
+  if(g){if(!s.vis.includes(s.step))s.vis.push(s.step);s.step=+g.dataset.go;render();$("map").scrollIntoView({block:"start"})}
+  if(t){s.topic=s.topic===t.dataset.topic?"":t.dataset.topic;render()}
+});
+document.addEventListener("input",e=>{
+  const k=e.target.dataset.k;
+  if(!k)return;
+  s[k]=e.target.dataset.n?+e.target.value:e.target.value;
+  if(e.target.dataset.n){const o=$(k+"o");if(o)o.textContent=s[k];if(k==="post"){$("postv").textContent=s.post;const d=s.post-s.pre;$("delta").textContent=(d>0?"+":"")+d}}
+  save();
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.goal===undefined)return;
+  const i=+e.target.dataset.goal;
+  s.goals=e.target.checked?[...s.goals,i]:s.goals.filter(x=>x!==i);
+  save();
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("nd")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+render();
+</script>
+</body>
+</html>

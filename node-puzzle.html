@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Node-Puzzle</title>
+<meta name="claude:search" content="Interaktives Lernspiel im Browser mit vier Leveln. Man spielt einen Ablauf durch, ordnet Bausteine aus Eingabe, Verarbeitung, Prüfung und Ausgabe, repariert einen fehlerhaften Ablauf und baut ein eigenes Node-System. Darunter stehen die Hintergründe zum Format. Ähnlich einer einfachen Node-Oberfläche oder einem Workflow-Editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050914;--sf:#0b1428;--tx:#e6eefc;--mu:#8393b6;--bl:#5fd4ff;--rd:#ff4d8d;--ln:#1f2f55;--ok:#3dff9a;--hd:"Space Grotesk",system-ui,sans-serif;--mono:"Share Tech Mono",ui-monospace,monospace;--gr:linear-gradient(160deg,rgba(18,30,58,.92),rgba(9,16,34,.92));color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;display:flex;min-height:100vh;color:var(--tx);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 520px at 88% -8%,rgba(95,212,255,.14),transparent 60%) fixed,radial-gradient(700px 520px at -6% 108%,rgba(255,77,141,.12),transparent 60%) fixed,linear-gradient(rgba(95,212,255,.04) 1px,transparent 1px) 0 0/42px 42px,linear-gradient(90deg,rgba(95,212,255,.04) 1px,transparent 1px) 0 0/42px 42px,var(--bg)}
+nav.side{width:270px;flex:none;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;background:rgba(6,11,24,.72);backdrop-filter:blur(10px);border-right:1px solid rgba(95,212,255,.18)}
+.brand{font:700 26px/1.1 var(--hd);color:#fff;margin:0 8px 4px;text-shadow:0 0 18px rgba(95,212,255,.45)}
+.kicker{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bl);margin:0 8px 10px}
+.prog{height:3px;margin:0 8px 16px;background:var(--ln);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--rd));box-shadow:0 0 10px var(--bl);transition:width .5s}
+#tabs{display:flex;flex-direction:column;gap:6px;counter-reset:n}
+.tab{all:unset;cursor:pointer;padding:11px 12px;border-radius:10px;border-left:3px solid transparent;color:var(--mu);transition:background .2s,color .2s}
+.tab::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:13px var(--mono);color:var(--bl);margin-right:10px;opacity:.8}
+.tab:hover{background:rgba(95,212,255,.07);color:var(--tx)}
+.tab.on{color:var(--tx);font-weight:600;background:linear-gradient(90deg,rgba(255,77,141,.16),rgba(95,212,255,.05));border-left-color:var(--rd);box-shadow:0 0 22px -8px var(--rd)}
+.tab.seen::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:8px;vertical-align:middle;box-shadow:0 0 8px var(--ok)}
+.bgl{margin-top:auto;padding:10px 12px;border:1px solid rgba(95,212,255,.3);border-radius:10px;text-align:center;color:var(--bl);font:14px var(--mono);letter-spacing:.04em;text-decoration:none}
+.bgl:hover{background:rgba(95,212,255,.1);box-shadow:0 0 16px -4px var(--bl)}
+:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+main{flex:1;min-width:0;max-width:960px;padding:34px 40px 60px}
+h1,h2,h3{font-family:var(--hd);line-height:1.15;margin:0 0 .5em;color:#fff}
+h1{font-size:clamp(2rem,5vw,3rem);text-shadow:0 0 24px rgba(95,212,255,.35)}
+h1::after,h2::after{content:"";display:block;width:64px;height:3px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--bl),var(--rd));box-shadow:0 0 14px var(--bl)}
+h2{font-size:1.7rem;margin-top:2.6em;margin-bottom:1em}
+h3{font-size:1.3rem}
+p{margin:0 0 .8em}
+a{color:var(--bl)}
+.lead{color:var(--mu);max-width:62ch;margin-top:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1px solid rgba(95,212,255,.35);border-radius:99px;padding:3px 12px;font:14px var(--mono)}
+.tag b{color:var(--bl);font-weight:400}
+.note{border-left:4px solid var(--rd);background:var(--gr);padding:10px 16px;margin:22px 0;font-size:.96rem;border-radius:0 10px 10px 0;box-shadow:0 0 26px -12px var(--rd)}
+.sky{margin:26px 0 14px;background:radial-gradient(500px 260px at 50% 40%,rgba(95,212,255,.10),transparent 70%),#050a18;border:1px solid rgba(95,212,255,.22);border-radius:16px;overflow:hidden}
+.sky svg{display:block;width:100%;height:auto}
+.lns line{stroke:var(--ln);stroke-width:2;stroke-dasharray:4 7;transition:stroke .6s}
+.lns line.on{stroke:var(--bl);stroke-dasharray:none;filter:drop-shadow(0 0 5px var(--bl))}
+.nd{cursor:pointer;outline:none}
+.nd .core{fill:var(--sf);stroke:var(--ln);stroke-width:2;transition:fill .4s,stroke .4s}
+.nd .ring{fill:none;stroke:transparent;stroke-width:2}
+.nd .num{fill:var(--mu);font:14px var(--mono);text-anchor:middle}
+.nd .lb{fill:var(--tx);font:600 14px var(--hd);text-anchor:middle;opacity:.5;transition:opacity .6s}
+.nd.lit .core{fill:var(--bl);stroke:#fff;filter:drop-shadow(0 0 10px var(--bl))}
+.nd.lit .num{fill:#04101c}.nd.lit .lb,.nd.act .lb{opacity:1}
+.nd.act .core{stroke:var(--rd)}.nd.act .ring{stroke:var(--rd);animation:pr 1.7s ease-out infinite}
+.nd:focus-visible .core{stroke:#fff;stroke-width:3}
+@keyframes pr{from{r:15;opacity:1}to{r:36;opacity:0}}
+.panel{background:var(--gr);border:1px solid rgba(95,212,255,.2);border-left:5px solid var(--rd);border-radius:14px;padding:22px 24px;box-shadow:0 12px 32px -16px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+label{display:block;font:14px var(--mono);letter-spacing:.05em;color:var(--bl);margin:18px 0 6px}
+input[type=text]{width:100%;font:inherit;color:var(--tx);background:rgba(95,212,255,.05);border:1px solid rgba(95,212,255,.3);border-radius:10px;padding:9px 12px;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus{outline:none;border-color:var(--bl);box-shadow:0 0 18px -4px var(--bl)}
+::placeholder{color:var(--mu)}
+input[type=range]{width:100%;height:4px;accent-color:var(--rd)}
+output{color:#fff}
+.scale{display:flex;justify-content:space-between;color:var(--mu);font:13px var(--mono);margin-top:6px}
+.t-in{--c:#5fd4ff}.t-ki{--c:#b48cff}.t-chk{--c:#ffc24d}.t-out{--c:#3dff9a}
+.node{display:flex;flex-direction:column;gap:2px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-left:5px solid var(--c);border-radius:12px;padding:9px 16px;background:rgba(95,212,255,.05);width:100%;text-align:left;font:inherit;color:var(--tx);box-shadow:0 0 18px -10px var(--c)}
+.node .ty{font:12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.node.on{background:linear-gradient(90deg,rgba(255,77,141,.16),rgba(95,212,255,.05));border-color:var(--rd);border-left-color:var(--c);box-shadow:0 0 22px -6px var(--rd)}
+.node.seen{opacity:.6}
+button.node{cursor:pointer;transition:box-shadow .2s,transform .15s}
+button.node:hover{box-shadow:0 0 22px -4px var(--c);transform:translateY(-1px)}
+.arrow{width:2px;height:18px;margin:0 auto;background:linear-gradient(var(--bl),var(--rd));box-shadow:0 0 8px var(--bl)}
+.slot{display:flex;gap:10px;align-items:center;margin:6px 0}
+.slot .n{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid rgba(95,212,255,.4);color:var(--bl);background:var(--sf);display:grid;place-items:center;font:14px var(--mono)}
+.slot .empty{flex:1;border:1px dashed rgba(95,212,255,.35);border-radius:12px;padding:12px 14px;color:var(--mu);width:100%}
+.slot .res{flex:0 0 auto;font:14px var(--mono)}
+.res.ok{color:var(--ok);text-shadow:0 0 10px var(--ok)}.res.no{color:var(--mu)}
+.pool{display:grid;gap:8px;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0}
+.ctl{display:flex;gap:4px;flex:0 0 auto}
+.btn{cursor:pointer;border:0;border-radius:999px;padding:10px 22px;font:600 16px var(--mono);letter-spacing:.03em;color:#10081a;background:linear-gradient(135deg,var(--rd),#ff8a5c);box-shadow:0 0 22px -4px var(--rd);transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 30px -2px var(--rd)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--bl);border:1px solid rgba(95,212,255,.35);box-shadow:none}
+.btn.ghost:hover:not(:disabled){background:rgba(95,212,255,.1);box-shadow:0 0 16px -4px var(--bl)}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid rgba(95,212,255,.15)}
+.btn[hidden]{display:none}
+.hint{align-self:center;margin-left:auto;font:13px var(--mono);color:var(--mu)}
+.btn.small{padding:6px 14px;font-size:14px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.recap{background:rgba(95,212,255,.06);border-left:3px solid var(--bl);border-radius:0 10px 10px 0;padding:10px 14px;margin:14px 0;font-size:.96rem}
+.recap b{color:var(--bl);font-weight:600}
+.good{color:var(--ok);font-weight:600;text-shadow:0 0 12px rgba(61,255,154,.5)}
+.checks{list-style:none;padding:0;margin:14px 0}
+.checks li{margin:4px 0}
+.delta{font:700 1.9rem var(--hd);color:var(--ok);text-shadow:0 0 14px var(--ok)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--gr);border:1px solid rgba(95,212,255,.2);border-radius:14px;padding:18px 22px;box-shadow:0 12px 32px -16px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+.card b{color:var(--bl);font-weight:600}
+.card ul{margin:0;padding-left:1.1em}.card li{margin:.35em 0}
+.wide{grid-column:1/-1}
+@media(max-width:780px){body{display:block}nav.side{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid rgba(95,212,255,.18)}#tabs{flex-direction:row;flex-wrap:wrap}.bgl{margin-top:8px}main{padding:22px 16px 50px}.nd .lb{display:none}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Level">
+  <div class="brand">Node-Puzzle</div><div class="kicker">Lernformat 2 / 4 Level</div><div class="prog" aria-hidden="true"><i id="pg"></i></div>
+  <div id="tabs"></div>
+  <a class="bgl" href="#hintergrund">Hintergrund</a>
+</nav>
+<main>
+<header>
+  <h1>Node-Puzzle</h1>
+  <p class="lead">Vier Level, jeweils etwa 5 bis 10 Minuten und einzeln spielbar. Du setzt Abläufe aus Bausteinen zusammen und siehst, warum jeder Baustein an seiner Stelle steht. <a href="#hintergrund">Zum Hintergrund</a></p>
+  <div class="tags"><span class="tag"><b>Feld 2</b> KI-Systeme gestalten</span><span class="tag"><b>Feld 8</b> KI-Systeme gezielt für mich nutzen</span></div>
+  <p class="note">Das Puzzle simuliert die Abläufe und braucht keinen echten KI-Zugang.</p>
+</header>
+
+<div class="sky" id="map"></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+
+<h2 id="hintergrund">Hintergrund zum Format</h2>
+<div class="grid">
+  <article class="card wide">
+    <h3>Vermittelte Kompetenz</h3>
+    <p><b>KI-Systeme gestalten (Feld 2):</b> KI-Systeme planen, in Abläufe einbinden und aktiv mitgestalten.</p>
+    <p><b>KI-Systeme gezielt für mich nutzen (Feld 8):</b> KI bewusst und selbstgesteuert für die eigenen Ziele einsetzen.</p>
+    <p>Beide teilen ein Konzept: Wer ein System passend zum eigenen Ziel zusammensetzt, übt Gestaltung und gezielte Nutzung zugleich.</p>
+  </article>
+  <article class="card">
+    <h3>Lernziele</h3>
+    <p>Nach dem Format können die Lernenden</p>
+    <ul>
+      <li>einen Ablauf in Eingabe, Verarbeitung, Prüfung und Ausgabe zerlegen,</li>
+      <li>Bausteine sinnvoll zu einem Workflow verbinden,</li>
+      <li>entscheiden, an welcher Stelle ein Mensch prüfen muss,</li>
+      <li>einen fehlerhaften Ablauf erkennen und reparieren,</li>
+      <li>einen Workflow für eine eigene Aufgabe entwerfen.</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h3>Ablauf</h3>
+    <ul>
+      <li><b>Verstehen:</b> einen fertigen kleinen Ablauf durchspielen.</li>
+      <li><b>Puzzeln:</b> vorgegebene Nodes richtig verbinden.</li>
+      <li><b>Reparieren:</b> Fehler finden, etwa eine fehlende Prüfung.</li>
+      <li><b>Selbst bauen:</b> die eigene Workflow-Karte oder eine andere eigene Aufgabe als Node-System umsetzen.</li>
+    </ul>
+    <p style="margin-top:.8em">Das Puzzle simuliert die Abläufe und braucht keinen echten KI-Zugang.</p>
+  </article>
+  <article class="card wide">
+    <h3>Warum dieses Format</h3>
+    <p>Node-basierte Oberflächen sind schon heute ein gängiger Weg, ohne tiefe KI-Kenntnisse Workflows zu erstellen. Dabei werden Bausteine wie ein KSampler oft zusammengesteckt, ohne dass klar ist, was sie bewirken. Das Puzzle setzt an dieser Praxis an und macht verständlich, welche Aufgabe ein Baustein hat und warum er an seiner Stelle steht. Nodes machen sichtbar, wie Informationen durch ein System fließen. Abstrakte Zusammenhänge werden so greifbar, und Programmierkenntnisse sind nicht nötig. Unmittelbares Feedback und steigende Schwierigkeit erlauben gefahrloses Ausprobieren.</p>
+    <p>Das Format ist browserbasiert und interaktiv: Es braucht keine Installation und hat einen niedrigen Einstieg, lässt sich in kurzen Einheiten in den Arbeitstag einbauen, und Lernende handeln selbst und sehen sofort ein Ergebnis.</p>
+  </article>
+  <article class="card">
+    <h3>Einbindung in den Arbeitsalltag</h3>
+    <ul>
+      <li>Level von etwa 5 bis 10 Minuten, einzeln spielbar.</li>
+      <li>Das letzte Level nutzt eine echte, wiederkehrende Aufgabe.</li>
+      <li>Der Entwurf kann im Team besprochen werden, bevor er mit freigegebenen Werkzeugen umgesetzt wird.</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h3>Erfolg überprüfen</h3>
+    <ul>
+      <li>Selbsteinschätzung vor und nach jedem Format.</li>
+      <li>Workflow-Karten und Node-Systeme als Arbeitsergebnisse.</li>
+      <li>Rückfrage nach einigen Wochen: Wird der Ablauf noch genutzt?</li>
+    </ul>
+    <p style="margin-top:.8em">Die Selbsteinschätzung zeigt die erlebte Sicherheit, belegt aber allein noch keinen Kompetenzzuwachs. Deshalb betrachten wir die Arbeitsergebnisse mit.</p>
+  </article>
+  <article class="card wide">
+    <h3>Zusammenspiel mit Format 1</h3>
+    <p>Beide Formate funktionieren für sich allein. Sie lassen sich auch nacheinander nutzen: Die Workflow-Karte aus dem ersten Format kann hier als System aus Bausteinen umgesetzt werden.</p>
+  </article>
+</div>
+</main>
+
+<script>
+const LEVELS=["Verstehen","Puzzeln","Reparieren","Selbst bauen"];
+const T={in:{n:"Eingabe",d:"Hier kommen die Informationen in den Ablauf."},ki:{n:"Verarbeitung",d:"Hier arbeitet die KI mit den Informationen."},chk:{n:"Prüfung",d:"Hier prüft ein Mensch das Ergebnis."},out:{n:"Ausgabe",d:"Hier liegt das Ergebnis vor."}};
+const L1=[["in","Wünsche und Vorräte"],["ki","KI schlägt einen Wochenplan vor"],["chk","Ich prüfe den Plan"],["out","Fertiger Essensplan"]];
+const WHY=["Ohne Eingabe hat die KI nichts, womit sie arbeiten kann.","Die KI erstellt aus der Eingabe einen Vorschlag.","Die KI kann sich irren. Ein Mensch entscheidet, ob der Vorschlag passt.","Erst nach der Prüfung wird das Ergebnis verwendet."];
+const L2=[["in","Wünsche für den Plan"],["ki","KI erstellt einen Schichtvorschlag"],["chk","Ich prüfe den Vorschlag"],["out","Fertiger Schichtplan"]];
+const L2ORDER=[2,0,3,1];
+const KEY="format2-state";
+let s={lv:0,l1:0,slots:[null,null,null,null],checked:false,ins:null,l4:[],done:{},pre:3,post:3,msg:""};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"{}");["l4","done","pre","post"].forEach(k=>{if(v[k]!==undefined)s[k]=v[k]})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({l4:s.l4,done:s.done,pre:s.pre,post:s.post}))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const node=(t,l,x="",tag="div",a="")=>`<${tag} class="node t-${t}${x}" ${a}><span class="ty">${T[t].n}</span><span>${esc(l)}</span></${tag}>`;
+const arrow='<div class="arrow"></div>';
+const range=(k,l)=>`<label for="${k}">${l}: <output id="${k}o">${s[k]}</output> von 5</label><input type="range" id="${k}" data-k="${k}" min="1" max="5" step="1" value="${s[k]}"><div class="scale"><span>sehr unsicher</span><span>sehr sicher</span></div>`;
+const done=n=>{s.done[n]=true;save()};
+
+const views=[
+()=>{const k=s.l1;
+ const fl=L1.map(([t,l],i)=>node(t,l,i===k-1?" on":i<k-1?" seen":"")).join(arrow);
+ const info=k===0?'<p>Ein fertiger kleiner Ablauf: ein Essensplan mit KI. Spiele ihn Schritt für Schritt durch.</p>'
+  :`<div class="recap"><b>${T[L1[k-1][0]].n}:</b> ${T[L1[k-1][0]].d}<br>${WHY[k-1]}</div>`;
+ return `<h3>Verstehen</h3>${k===0?range("pre","Meine Sicherheit im Umgang mit KI jetzt"):""}${info}${fl}
+ <div class="nav">${k<4?`<button class="btn" data-act="l1next">${k===0?"Durchspielen starten":"Nächster Schritt"}</button>`:'<p class="good">Geschafft. Du kennst jetzt die vier Bausteine.</p><button class="btn ghost" data-act="l1reset">Noch einmal</button>'}</div>`},
+()=>{const ok=s.slots.map((v,i)=>v===i);const pool=L2ORDER.filter(i=>!s.slots.includes(i));
+ const slots=s.slots.map((v,i)=>`<div class="slot"><span class="n">${i+1}</span>${v===null?'<div class="empty">Baustein wählen</div>':node(L2[v][0],L2[v][1],"","button",`data-act="l2un" data-i="${i}" aria-label="Baustein zurücklegen"`)}${s.checked&&v!==null?`<span class="res ${ok[i]?"ok":"no"}">${ok[i]?"richtig":"noch nicht"}</span>`:""}</div>`).join("");
+ const full=!s.slots.includes(null),all=ok.every(Boolean);
+ return `<h3>Puzzeln</h3><p>Bringe die Bausteine für eine Schichtplanung in die richtige Reihenfolge. Tippe einen Baustein an, um ihn zu setzen, tippe ihn im Ablauf an, um ihn zurückzulegen.</p>
+ <div class="pool">${pool.map(i=>node(L2[i][0],L2[i][1],"","button",`data-act="l2pick" data-i="${i}"`)).join("")||'<p class="lead">Alle Bausteine sind gesetzt.</p>'}</div>
+ <label>Mein Ablauf</label>${slots}
+ ${s.checked?(all?'<p class="good">Richtig verbunden. Die Information fließt von der Eingabe bis zur Ausgabe, und der Mensch prüft vor dem Ergebnis.</p>':`<p>${ok.filter(Boolean).length} von 4 Bausteinen stehen richtig. Überlege, was zuerst da sein muss und was ein Mensch prüfen muss, bevor das Ergebnis genutzt wird.</p>`):""}
+ <div class="nav"><button class="btn" data-act="l2check"${full?"":" disabled"}>Ablauf prüfen</button><button class="btn ghost" data-act="l2reset">Zurücksetzen</button></div>`},
+()=>{const B=[["in","Notizen aus dem Gespräch"],["ki","KI formuliert eine Zusammenfassung"],["out","Zusammenfassung wird direkt verschickt"]];
+ const gap=i=>s.ins===i?arrow+node("chk","Ich prüfe die Zusammenfassung","","button",'data-act="l3rm" aria-label="Prüfung entfernen"')+arrow
+  :s.ins===null?`${arrow}<button class="btn ghost small" style="display:block;margin:0 auto" data-act="l3gap" data-i="${i}">Prüfung hier einfügen</button>${arrow}`:arrow;
+ let h="";B.forEach((n,i)=>{h+=node(n[0],n[1]);if(i<2)h+=gap(i)});
+ const fb=s.ins===1?'<p class="good">Fehler gefunden. Die KI kann sich irren. Erst nach der Prüfung darf die Zusammenfassung verschickt werden.</p>'
+  :s.ins===0?'<p>Noch nicht. An dieser Stelle gibt es nichts zu prüfen, denn die KI hat noch nichts erzeugt. Tippe die Prüfung an, um sie zu entfernen, und suche eine bessere Stelle.</p>':"";
+ return `<h3>Reparieren</h3><p>Dieser Ablauf hat einen Fehler: Es fehlt eine Prüfung. Finde die Stelle, an der ein Mensch prüfen muss.</p>${h}${fb}`},
+()=>{const ns=s.l4,ty=ns.map(n=>n.t),lk=ty.lastIndexOf("ki");
+ const C=[[ns.length>0&&ty[0]==="in","Der Ablauf beginnt mit einer Eingabe."],[lk>=0,"Mindestens ein Baustein Verarbeitung ist enthalten."],[lk>=0&&ty.some((t,i)=>t==="chk"&&i>lk&&i<ns.length-1),"Nach dem letzten KI-Schritt prüft ein Mensch, bevor es zur Ausgabe geht."],[ns.length>0&&ty[ns.length-1]==="out","Der Ablauf endet mit einer Ausgabe."]];
+ const all=C.every(c=>c[0]);if(all&&!s.done[3])done(3);
+ const d=s.post-s.pre;
+ return `<h3>Selbst bauen</h3><p>Setze deine Workflow-Karte aus Format 1 oder eine andere eigene, wiederkehrende Aufgabe als Node-System um.</p>
+ <label for="lbl">Beschriftung für den nächsten Baustein</label><input type="text" id="lbl" placeholder="zum Beispiel: Wochenbericht entwerfen">
+ <div class="nav">${Object.keys(T).map(t=>`<button class="btn ghost small" data-act="l4add" data-t="${t}">+ ${T[t].n}</button>`).join("")}</div>
+ <div class="nav"><button class="btn ghost small" data-act="l4card">Mit Workflow-Karte starten (Auslöser, KI-Schritt, eigene Prüfung, Ergebnis)</button><button class="btn ghost small" data-act="l4clear">Leeren</button></div>
+ <div style="margin-top:14px">${ns.length?ns.map((n,i)=>(i?arrow:"")+`<div class="row">${node(n.t,n.l||"(ohne Beschriftung)")}<div class="ctl"><button class="btn ghost small" data-act="l4mv" data-i="${i}" data-d="-1" aria-label="Nach oben">↑</button><button class="btn ghost small" data-act="l4mv" data-i="${i}" data-d="1" aria-label="Nach unten">↓</button><button class="btn ghost small" data-act="l4rm" data-i="${i}" aria-label="Entfernen">✕</button></div></div>`).join(""):'<p class="lead">Noch keine Bausteine. Füge den ersten hinzu.</p>'}</div>
+ <ul class="checks">${C.map(c=>`<li>${c[0]?"✓":"○"} ${c[1]}</li>`).join("")}</ul>
+ ${all?'<p class="good">Dein Workflow ist stimmig. Bespreche den Entwurf im Team, bevor du ihn mit freigegebenen Werkzeugen umsetzt.</p>':""}
+ ${range("post","Meine Sicherheit im Umgang mit KI jetzt")}
+ <p>Vorher <b>${s.pre}</b>, nachher <b id="postv">${s.post}</b>. Veränderung: <span class="delta" id="delta">${d>0?"+":""}${d}</span></p>`}
+];
+
+function render(){
+  const lit=i=>!!s.done[i],X=i=>105+i*140,Y=i=>i%2?40:62;
+  $("tabs").innerHTML=LEVELS.map((n,i)=>`<button class="tab${i===s.lv?" on":""}${lit(i)&&i!==s.lv?" seen":""}" data-act="lv" data-i="${i}">${n}</button>`).join("");
+  $("pg").style.width=LEVELS.filter((_,i)=>lit(i)).length/LEVELS.length*100+"%";
+  $("map").innerHTML=`<svg viewBox="0 0 630 110" role="group" aria-label="Fortschritt"><g class="lns">${LEVELS.slice(1).map((_,i)=>`<line class="${lit(i)?"on":""}" x1="${X(i)}" y1="${Y(i)}" x2="${X(i+1)}" y2="${Y(i+1)}"/>`).join("")}</g>${LEVELS.map((n,i)=>`<g class="nd${lit(i)?" lit":""}${i===s.lv?" act":""}" data-act="lv" data-i="${i}" tabindex="0" role="button" aria-label="Level ${i+1}: ${n}"><circle class="ring" cx="${X(i)}" cy="${Y(i)}" r="15"/><circle class="core" cx="${X(i)}" cy="${Y(i)}" r="15"/><text class="num" x="${X(i)}" y="${Y(i)+5}">${String(i+1).padStart(2,"0")}</text><text class="lb" x="${X(i)}" y="${Y(i)+38}">${n}</text></g>`).join("")}</svg>`;
+  $("panel").innerHTML=views[s.lv]()+`<div class="lnav"><button class="btn ghost" data-act="lv" data-i="${s.lv-1}"${s.lv===0?" hidden":""}>Zurück</button>${s.lv<LEVELS.length-1&&!s.done[s.lv]?`<span class="hint">Löse erst dieses Level</span>`:""}<button class="btn" data-act="lv" data-i="${s.lv+1}"${s.lv===LEVELS.length-1?" hidden":""}${s.done[s.lv]?"":" disabled"}>Weiter</button></div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act,i=+b.dataset.i;
+  if(a==="lv")s.lv=i;
+  else if(a==="l1next"){s.l1++;if(s.l1===4)done(0)}
+  else if(a==="l1reset")s.l1=0;
+  else if(a==="l2pick"){const f=s.slots.indexOf(null);if(f>=0){s.slots[f]=i;s.checked=false}}
+  else if(a==="l2un"){s.slots[i]=null;s.checked=false}
+  else if(a==="l2check"){s.checked=true;if(s.slots.every((v,k)=>v===k))done(1)}
+  else if(a==="l2reset"){s.slots=[null,null,null,null];s.checked=false}
+  else if(a==="l3gap"){s.ins=i;if(i===1)done(2)}
+  else if(a==="l3rm")s.ins=null;
+  else if(a==="l4add"){s.l4.push({t:b.dataset.t,l:$("lbl").value.trim()});save()}
+  else if(a==="l4card"){s.l4=[{t:"in",l:""},{t:"ki",l:""},{t:"chk",l:""},{t:"out",l:""}];save()}
+  else if(a==="l4clear"){s.l4=[];save()}
+  else if(a==="l4mv"){const j=i+ +b.dataset.d;if(j>=0&&j<s.l4.length){[s.l4[i],s.l4[j]]=[s.l4[j],s.l4[i]];save()}}
+  else if(a==="l4rm"){s.l4.splice(i,1);save()}
+  render();
+  if(a==="lv")$("map").scrollIntoView({block:"start"});
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("nd")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("input",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  s[k]=+e.target.value;$(k+"o").textContent=s[k];
+  if(k==="post"){const d=s.post-s.pre;$("postv").textContent=s.post;$("delta").textContent=(d>0?"+":"")+d}
+  save();
+});
+render();
+</script>
+</body>
+</html>
